@@ -7788,58 +7788,59 @@ body.adblock-detected {
 }
 </style>
 
+<style>
+/* Overlay style */
+#adblock-warning {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    color: #fff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 40px;
+    z-index: 999999;
+    display: none;
+}
+#adblock-warning h1 {
+    font-size: 2.8rem;
+    margin-bottom: 20px;
+    color: #ff4757;
+}
+#adblock-warning p {
+    font-size: 1.6rem;
+    margin-bottom: 30px;
+}
+#adblock-warning button {
+    padding: 14px 36px;
+    font-size: 1.4rem;
+    background: #ff4757;
+    border: none;
+    color: white;
+    cursor: pointer;
+    border-radius: 8px;
+}
+</style>
+
+<div id="adblock-warning">
+    <h1>Ad Blocker Detected</h1>
+    <p>Pls turn off your ad blocker <br>page  and refresh website.</p>
+    <button onclick="location.reload()">Refresh වෙන්න</button>
+</div>
+
 <script>
-(async function detectAdBlock() {
-    let adblockName = "Unknown Ad Blocker";
+(function() {
+    let adBlockDetected = false;
 
-    // ------------------- Bait element method -------------------
-    const bait = document.createElement('div');
-    bait.className = 'adsbygoogle text-ad google-ad-banner ad-slot';
-    bait.style.cssText = 'position:absolute; width:1px; height:1px; top:-9999px;';
-    document.body.appendChild(bait);
-
-    await new Promise(r => setTimeout(r, 600));
-
-    const computed = window.getComputedStyle(bait);
-    const isBlocked = computed.display === 'none' || bait.offsetHeight === 0 || bait.offsetWidth === 0;
-    bait.remove();
-
-    // ------------------- Known ad blocker objects check -------------------
-    if (window.blockAdBlock || window.BlockAdBlock) {
-        adblockName = "BlockAdBlock / AdBlocker Ultimate";
-    } else if (window.adblock) {
-        adblockName = "AdBlock";
-    } else if (isBlocked) {
-        adblockName = "Brave Shields or another ad blocker";
-    }
-
-    if (isBlocked) {
-        document.body.classList.add('adblock-detected');
-
-        const overlay = document.createElement('div');
-        overlay.className = 'adblock-overlay';
-        overlay.innerHTML = `
-            <div style="max-width:700px;">
-                <h2 style="font-size:3rem; margin-bottom:1.5rem;">AD BLOCKER DETECTED</h2>
-                <p style="font-size:1.5rem; margin-bottom:2rem;">
-                    <strong>${adblockName}</strong> active නිසා.<br>
-                    Pls turn off your ad blocker and refresh website
-                </p>
-                <button onclick="location.reload()" style="
-                    padding:16px 48px;
-                    font-size:1.4rem;
-                    background:linear-gradient(45deg,#ff4757,#ff6b81);
-                    border:none;
-                    border-radius:50px;
-                    color:white;
-                    font-weight:bold;
-                    cursor:pointer;
-                ">Refresh & Try Again</button>
-            </div>
-        `;
-        document.body.appendChild(overlay);
-        console.warn("Ad blocker detected →", adblockName);
-    }
+    // Try to load a Google Ads script that is blocked by AdBlockers
+    const testScript = document.createElement("script");
+    testScript.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
+    testScript.onerror = function() {
+        // Script failed to load → likely ad blocker
+        adBlockDetected = true;
+        document.getElementById("adblock-warning").style.display = "block";
+        document.body.style.overflow = "hidden";
+    };
+    document.head.appendChild(testScript);
 })();
 </script>
 <div style="text-align:center;">
